@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Главная — Design.pro{% endblock %}
+{% block content %}
+<div class="card hero">
+    <h1>Дизайн-студия «Design.pro»</h1>
+    <p>Мы создаём и оформляем интерьеры жилых помещений.
+       Зарегистрируйтесь, чтобы отправить заявку на разработку дизайна.</p>
+    {% if not user.is_authenticated %}
+        <a class="btn" href="{% url 'accounts:register' %}">Зарегистрироваться</a>
+        <a class="btn btn-outline" href="{% url 'accounts:login' %}">Вход в личный кабинет</a>
+    {% else %}
+        <p>Вы вошли как <strong>{{ user.full_name }}</strong>.</p>
+    {% endif %}
+</div>
+{% endblock %}
