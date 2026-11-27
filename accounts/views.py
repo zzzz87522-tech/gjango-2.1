@@ -35,7 +35,7 @@ def login_view(request):
                                 password=form.cleaned_data['password'])
             if user is not None:
                 login(request, user)
-                return redirect('home')
+                return redirect('accounts:cabinet')
         error = 'Неверная пара логин-пароль'
     else:
         form = LoginForm()
@@ -72,7 +72,7 @@ def request_create(request):
             obj.user = request.user
             obj.save()
             messages.success(request, 'Заявка отправлена!')
-            return redirect('cabinet')
+            return redirect('accounts:cabinet')
     else:
         form = RequestForm()
     return render(request, 'request_form.html', {'form': form})
@@ -80,8 +80,8 @@ def request_create(request):
 
 @login_required
 def request_delete(request, pk):
-    obj = get_object_or_404(Request, pk=pk, user=request.user)
+    obj = get_object_or_404(Request, pk=pk, user=request.user, status='new')
     if request.method == 'POST':
         obj.delete()
         messages.success(request, 'Заявка удалена.')
-    return redirect('cabinet')
+    return redirect('accounts:cabinet')

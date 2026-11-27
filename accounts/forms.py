@@ -44,3 +44,21 @@ class RequestForm(forms.ModelForm):
         if photo and photo.size > 2 * 1024 * 1024:
             raise ValidationError('Размер фото не должен превышать 2 МБ.')
         return photo
+
+class RequestForm(forms.ModelForm):
+    class Meta:
+        model = Request
+        fields = ['title', 'category', 'description', 'photo']
+        widgets = {
+            'description': forms.Textarea(attrs={'rows': 4}),
+        }
+
+    def clean_photo(self):
+        photo = self.cleaned_data.get('photo')
+        if photo:
+            if photo.size > 2 * 1024 * 1024:
+                raise ValidationError('Размер фото не должен превышать 2 МБ.')
+            ext = photo.name.rsplit('.', 1)[-1].lower()
+            if ext not in ('jpg', 'jpeg', 'png', 'bmp'):
+                raise ValidationError('Допустимые форматы: jpg, jpeg, png, bmp.')
+        return photo

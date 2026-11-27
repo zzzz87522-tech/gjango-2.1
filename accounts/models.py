@@ -19,8 +19,8 @@ class Request(models.Model):
 
     STATUS_CHOICES = [
         ('new', 'Новая'),
-        ('in_progress', 'В работе'),
-        ('done', 'Выполнена'),
+        ('in_progress', 'Принято в работу'),
+        ('done', 'Выполнено'),
     ]
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='requests')
