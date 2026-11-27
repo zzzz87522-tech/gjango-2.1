@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Панель администратора — Design.pro{% endblock %}
+
+{% block content %}
+<h1>Панель администратора</h1>
+<a href="{% url 'accounts:admin_categories' %}">Управление категориями</a>
+
+<h2>Заявки</h2>
+<table>
+    <tr>
+        <th>Дата</th><th>Пользователь</th><th>Название</th><th>Категория</th>
+        <th>Статус</th><th>Фото</th><th>Смена статуса</th>
+    </tr>
+    {% for item in requests_list %}
+    <tr>
+        <td>{{ item.created_at|date:'d.m.Y H:i' }}</td>
+        <td>{{ item.user.username }}</td>
+        <td>{{ item.title }}</td>
+        <td>{{ item.category.name }}</td>
+        <td>{{ item.get_status_display }}</td>
+        <td>
+            {% if item.photo %}<img src="{{ item.photo.url }}" width="80">{% endif %}
+        </td>
+        <td>
+            {% if item.status == 'new' %}
+                <form method="post" enctype="multipart/form-data"
+                      action="{% url 'accounts:request_status' item.pk 'in_progress' %}">
+                    {% csrf_token %}
+                    {{ in_progress_form.admin_comment.label_tag }} {{ in_progress_form.admin_comment }}
+                    {{ in_progress_form.admin_comment.errors }}
+                    <button type="submit">Принять в работу</button>
+                </form>
+                <form method="post" enctype="multipart/form-data"
+                      action="{% url 'accounts:request_status' item.pk 'done' %}">
+                    {% csrf_token %}
+                    {{ done_form.design_image.label_tag }} {{ done_form.design_image }}
+                    {{ done_form.design_image.errors }}
+                    <button type="submit">Выполнено</button>
+                </form>
+            {% else %}
+                {% if item.admin_comment %}<p>Комментарий: {{ item.admin_comment }}</p>{% endif %}
+                {% if item.design_image %}<img src="{{ item.design_image.url }}" width="120">{% endif %}
+                —
+            {% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">Заявок нет.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

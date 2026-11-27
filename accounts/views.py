@@ -1,11 +1,15 @@
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.core.paginator import Paginator
 from django.shortcuts import render, redirect, get_object_or_404
 
-from .forms import RegistrationForm, LoginForm, RequestForm
-from .models import Request
+from .forms import (RegistrationForm, LoginForm, RequestForm,
+                    StatusInProgressForm, StatusDoneForm, CategoryForm)
+from .models import Request, Category
+
+admin_required = user_passes_test(lambda u: u.is_superuser,
+                                  login_url='accounts:login')
 
 
 def home(request):
@@ -85,3 +89,63 @@ def request_delete(request, pk):
         obj.delete()
         messages.success(request, 'Заявка удалена.')
     return redirect('accounts:cabinet')
+
+
+@admin_required
+def admin_panel(request):
+    all_requests = Request.objects.select_related('user', 'category')
+    return render(request, 'superadmin_panel.html', {
+        'requests_list': all_requests,
+        'in_progress_form': StatusInProgressForm(),
+        'done_form': StatusDoneForm(),
+    })
+
+
+@admin_required
+def request_status(request, pk, action):
+    obj = get_object_or_404(Request, pk=pk)
+    if obj.status != 'new':
+        messages.error(request, 'Смена статуса невозможна: заявка уже в работе или выполнена.')
+        return redirect('accounts:admin_panel')
+
+    if request.method == 'POST':
+        if action == 'in_progress':
+            form = StatusInProgressForm(request.POST, instance=obj)
+            if form.is_valid():
+                obj.status = 'in_progress'
+                form.save()
+                messages.success(request, 'Статус изменён на «Принято в работу».')
+            else:
+                messages.error(request, 'Укажите комментарий — без него заявка не принимается в работу.')
+        elif action == 'done':
+            form = StatusDoneForm(request.POST, request.FILES, instance=obj)
+            if form.is_valid():
+                obj.status = 'done'
+                form.save()
+                messages.success(request, 'Статус изменён на «Выполнено».')
+            else:
+                messages.error(request, 'Прикрепите изображение дизайна (jpg, jpeg, png, bmp до 2 МБ).')
+    return redirect('accounts:admin_panel')
+
+
+@admin_required
+def admin_categories(request):
+    if request.method == 'POST':
+        form = CategoryForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Категория добавлена.')
+            return redirect('accounts:admin_categories')
+    else:
+        form = CategoryForm()
+    return render(request, 'superadmin_categories.html',
+                  {'categories': Category.objects.all(), 'form': form})
+
+
+@admin_required
+def category_delete(request, pk):
+    obj = get_object_or_404(Category, pk=pk)
+    if request.method == 'POST':
+        obj.delete()
+        messages.success(request, 'Категория и её заявки удалены.')
+    return redirect('accounts:admin_categories')

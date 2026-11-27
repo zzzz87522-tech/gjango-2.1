@@ -9,14 +9,18 @@ class User(AbstractUser):
         return self.full_name or self.username
 
 
-class Request(models.Model):
-    CATEGORY_CHOICES = [
-        ('interior', 'Дизайн интерьера'),
-        ('exterior', 'Дизайн экстерьера'),
-        ('landscape', 'Ландшафтный дизайн'),
-        ('renovation', 'Ремонт под ключ'),
-    ]
+class Category(models.Model):
+    name = models.CharField('Название', max_length=100, unique=True)
 
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = 'Категория'
+        verbose_name_plural = 'Категории'
+
+
+class Request(models.Model):
     STATUS_CHOICES = [
         ('new', 'Новая'),
         ('in_progress', 'Принято в работу'),
@@ -24,12 +28,14 @@ class Request(models.Model):
     ]
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='requests')
+    category = models.ForeignKey(Category, on_delete=models.CASCADE, verbose_name='Категория')
     title = models.CharField('Заголовок', max_length=100)
-    category = models.CharField('Категория', max_length=20, choices=CATEGORY_CHOICES)
     description = models.TextField('Описание')
     photo = models.ImageField('Фото', upload_to='requests/', blank=True, null=True)
     status = models.CharField('Статус', max_length=20, choices=STATUS_CHOICES, default='new')
     created_at = models.DateTimeField('Создана', auto_now_add=True)
+    admin_comment = models.TextField('Комментарий администратора', blank=True)
+    design_image = models.ImageField('Дизайн', upload_to='designs/', blank=True, null=True)
 
     class Meta:
         ordering = ['-created_at']
