@@ -9,3 +9,7 @@ urlpatterns = [
     path('register/', views.register, name='register'),
     path('logout/', views.logout_view, name='logout'),
 ]
+
+path('cabinet/', views.cabinet, name='cabinet'),
+path('requests/new/', views.request_create, name='request_create'),
+path('requests/<int:pk>/delete/', views.request_delete, name='request_delete'),

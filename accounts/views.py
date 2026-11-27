@@ -1,8 +1,11 @@
+from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect
+from django.core.paginator import Paginator
+from django.shortcuts import render, redirect, get_object_or_404
 
-from .forms import RegistrationForm, LoginForm
+from .forms import RegistrationForm, LoginForm, RequestForm
+from .models import Request
 
 
 def home(request):
@@ -17,7 +20,7 @@ def register(request):
         user = form.save(commit=False)
         user.set_password(form.cleaned_data['password'])
         user.save()
-        return redirect('login')
+        return redirect('accounts:login')
     return render(request, 'accounts/register.html', {'form': form})
 
 
@@ -28,7 +31,7 @@ def login_view(request):
     if request.method == 'POST':
         form = LoginForm(request.POST)
         if form.is_valid():
-            user = authenticate(request, username=form.cleaned_data['login'],
+            user = authenticate(request, username=form.cleaned_data['username'],
                                 password=form.cleaned_data['password'])
             if user is not None:
                 login(request, user)
@@ -43,3 +46,42 @@ def login_view(request):
 def logout_view(request):
     logout(request)
     return redirect('home')
+
+
+@login_required
+def cabinet(request):
+    user_requests = Request.objects.filter(user=request.user)
+
+    status = request.GET.get('status')
+    if status in ('new', 'in_progress', 'done'):
+        user_requests = user_requests.filter(status=status)
+
+    paginator = Paginator(user_requests, 10)
+    page = request.GET.get('page')
+    requests_page = paginator.get_page(page)
+
+    return render(request, 'cabinet.html', {'requests_page': requests_page, 'current_status': status})
+
+
+@login_required
+def request_create(request):
+    if request.method == 'POST':
+        form = RequestForm(request.POST, request.FILES)
+        if form.is_valid():
+            obj = form.save(commit=False)
+            obj.user = request.user
+            obj.save()
+            messages.success(request, 'Заявка отправлена!')
+            return redirect('cabinet')
+    else:
+        form = RequestForm()
+    return render(request, 'request_form.html', {'form': form})
+
+
+@login_required
+def request_delete(request, pk):
+    obj = get_object_or_404(Request, pk=pk, user=request.user)
+    if request.method == 'POST':
+        obj.delete()
+        messages.success(request, 'Заявка удалена.')
+    return redirect('cabinet')

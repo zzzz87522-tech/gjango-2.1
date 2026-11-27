@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Личный кабинет{% endblock %}
+
+{% block content %}
+<h1>Личный кабинет</h1>
+<p>Здравствуйте, {{ user.full_name }}! Здесь ваши заявки.</p>
+<a href="{% url 'request_create' %}" class="btn">Новая заявка</a>
+
+<h2>Мои заявки</h2>
+
+<form method="get">
+    <select name="status" onchange="this.form.submit()">
+        <option value="">Все статусы</option>
+        <option value="new" {% if current_status == 'new' %}selected{% endif %}>Новые</option>
+        <option value="in_progress" {% if current_status == 'in_progress' %}selected{% endif %}>В работе</option>
+        <option value="done" {% if current_status == 'done' %}selected{% endif %}>Выполненные</option>
+    </select>
+</form>
+
+<table>
+    <tr>
+        <th>Заголовок</th><th>Категория</th><th>Статус</th><th>Дата</th><th></th>
+    </tr>
+    {% for item in requests_page %}
+    <tr>
+        <td>{{ item.title }}</td>
+        <td>{{ item.get_category_display }}</td>
+        <td>{{ item.get_status_display }}</td>
+        <td>{{ item.created_at|date:'d.m.Y H:i' }}</td>
+        <td>
+            <form method="post" action="{% url 'request_delete' item.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Удалить</button>
+            </form>
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">Заявок пока нет.</td></tr>
+    {% endfor %}
+</table>
+
+{% if requests_page.has_other_pages %}
+<div>
+    {% for n in requests_page.paginator.page_range %}
+        {% if requests_page.number == n %}<b>{{ n }}</b>{% else %}
+        <a href="?page={{ n }}{% if current_status %}&status={{ current_status }}{% endif %}">{{ n }}</a>{% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
