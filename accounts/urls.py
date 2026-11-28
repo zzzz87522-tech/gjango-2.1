@@ -14,5 +14,6 @@ urlpatterns = [
     path('superadmin/requests/<int:pk>/status/<str:action>/', views.request_status, name='request_status'),
     path('superadmin/categories/', views.admin_categories, name='admin_categories'),
     path('superadmin/categories/<int:pk>/delete/', views.category_delete, name='category_delete'),
+    path('categories/<int:pk>/edit/', views.admin_edit_category, name='edit_category'),
 
 ]

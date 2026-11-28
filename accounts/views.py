@@ -149,3 +149,15 @@ def category_delete(request, pk):
         obj.delete()
         messages.success(request, 'Категория и её заявки удалены.')
     return redirect('accounts:admin_categories')
+
+def admin_edit_category(request, pk):
+    category = get_object_or_404(Category, pk=pk)
+
+    if request.method == 'POST':
+        name = request.POST.get('name', '').strip()
+        if name:
+            category.name = name
+            category.save()
+            return redirect('accounts:admin_categories')
+
+    return render(request, 'superadmin_edit_category.html', {'category': category})

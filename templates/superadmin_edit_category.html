@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Редактирование категории{% endblock %}
+
+{% block content %}
+<h1>Редактировать категорию</h1>
+<form method="post">
+    {% csrf_token %}
+    <p>
+        <label for="id_name">Название:</label>
+        <input type="text" name="name" id="id_name" value="{{ category.name }}" required>
+    </p>
+    <button type="submit">Сохранить</button>
+    <a href="{% url 'accounts:admin_categories' %}">Отмена</a>
+</form>
+{% endblock %}
