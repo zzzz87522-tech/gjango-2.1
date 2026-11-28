@@ -165,3 +165,98 @@ footer {
     background: #fee2e2;
     color: var(--danger);
 }
+ table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 13px;
+}
+
+table th, table td {
+    border: 1px solid #e0e0e0;
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.request-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.action-form {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.form-group label {
+    font-weight: 600;
+    font-size: 12px;
+    color: #444;
+}
+
+.action-form textarea {
+    width: 100%;
+    max-width: 200px;
+    min-height: 50px;
+    resize: vertical;
+    padding: 4px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-family: inherit;
+    box-sizing: border-box;
+    font-size: 13px;
+}
+
+.action-form input[type="file"] {
+    padding: 4px 0;
+    font-size: 12px;
+}
+
+.btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    color: #fff;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    align-self: flex-start;
+    transition: background 0.2s;
+}
+
+.btn-progress { background: #5c6bc0; }
+.btn-progress:hover { background: #4257b2; }
+
+.btn-done { background: #2e7d32; }
+.btn-done:hover { background: #1b5e20; }
+
+.btn-categories {
+    display: inline-block;
+    padding: 6px 12px;
+    background: #2f6fb5;
+    color: #fff;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.status {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.status-new { background: #ffebee; color: #c62828; }
+.status-in_progress { background: #e3f2fd; color: #1565c0; }
+.status-done { background: #e8f5e9; color: #2e7d32; }
